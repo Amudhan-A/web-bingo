@@ -8,6 +8,7 @@ import { restaurants, Restaurant } from "@/lib/mockRestaurants"
 import CommentList from "@/components/comments/CommentList"
 import { comments } from "@/lib/mockComments"
 import ReactionSidebar from "@/components/reactions/ReactionSidebar"
+import Login from "@/components/auth/Login"
 
 export default function Page() {
   const [filters, setFilters] = useState<Filters>({
