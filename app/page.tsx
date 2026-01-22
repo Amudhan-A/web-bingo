@@ -5,6 +5,8 @@ import FilterSidebar, { Filters } from "@/components/filters/FilterSidebar"
 import BookmarkButton from "@/components/bookmarks/BookmarkButton"
 import SavedDrawer from "@/components/bookmarks/SavedDrawer"
 import { restaurants, Restaurant } from "@/lib/mockRestaurants"
+import CommentList from "@/components/comments/CommentList"
+import { comments } from "@/lib/mockComments"
 
 export default function Page() {
   const [filters, setFilters] = useState<Filters>({
@@ -15,6 +17,7 @@ export default function Page() {
   })
 
   const [saved, setSaved] = useState<Restaurant[]>([])
+  const [openComments, setOpenComments] = useState<Record<string, boolean>>({})
 
   function toggleSave(item: Restaurant) {
     setSaved(prev =>
@@ -22,6 +25,13 @@ export default function Page() {
         ? prev.filter(r => r.id !== item.id)
         : [...prev, item]
     )
+  }
+
+  function toggleComments(id: string) {
+    setOpenComments(prev => ({
+      ...prev,
+      [id]: !prev[id],
+    }))
   }
 
   const filteredRestaurants = restaurants.filter(item => {
@@ -60,48 +70,75 @@ export default function Page() {
       <FilterSidebar onChange={setFilters} />
 
       {/* Main content */}
-      <main className="flex-1 p-8">
+      <main className="flex-1 p-8 max-w-4xl mx-auto space-y-6">
         <h1 className="text-2xl font-semibold">
           Restaurants
         </h1>
 
-        {filteredRestaurants.length === 0 && (
-          <p className="mt-6 text-neutral-400">
-            No results found.
-          </p>
-        )}
+        {filteredRestaurants.map(r => {
+          const restaurantComments = comments.filter(
+            c => c.restaurantId === r.id
+          )
 
-        <ul className="mt-6 space-y-4">
-          {filteredRestaurants.map(r => (
-            <li
+          return (
+            <div
               key={r.id}
-              className="flex items-center justify-between border border-neutral-800 rounded-lg p-4 bg-neutral-900"
+              className="border border-neutral-800 rounded-lg bg-neutral-900"
             >
-              <div>
-                <h3 className="font-medium">{r.name}</h3>
-                <p className="text-sm text-neutral-400">
-                  {r.category} · ⭐ {r.rating}
-                </p>
+              {/* Card body */}
+              <div className="p-4 flex justify-between">
+                <div className="pr-4">
+                  <h3 className="font-medium text-lg">
+                    {r.name}
+                  </h3>
 
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {r.tags.map(tag => (
-                    <span
-                      key={tag}
-                      className="text-xs px-2 py-1 rounded bg-neutral-800"
-                    >
-                      {tag}
-                    </span>
-                  ))}
+                  <p className="text-sm text-neutral-400">
+                    {r.category} · ⭐ {r.rating}
+                  </p>
+
+                  <p className="mt-2 text-sm text-neutral-500 leading-relaxed">
+                    {r.description}
+                  </p>
+
+                  {/* Tags */}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {r.tags.map(tag => (
+                      <span
+                        key={tag}
+                        className="text-xs px-2 py-1 rounded bg-neutral-800"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Comment toggle */}
+                  <button
+                    onClick={() => toggleComments(r.id)}
+                    className="mt-4 text-sm text-blue-400 hover:underline"
+                  >
+                    {openComments[r.id]
+                      ? "Hide comments"
+                      : `View comments (${restaurantComments.length})`}
+                  </button>
                 </div>
+
+                {/* Bookmark */}
+                <BookmarkButton
+                  active={saved.some(s => s.id === r.id)}
+                  onToggle={() => toggleSave(r)}
+                />
               </div>
 
-              <BookmarkButton
-                active={saved.some(s => s.id === r.id)}
-                onToggle={() => toggleSave(r)}
-              />
-            </li>
-          ))}
-        </ul>
+              {/* Comments section */}
+              {openComments[r.id] && (
+                <div className="border-t border-neutral-800 px-4 py-4 bg-neutral-950">
+                  <CommentList comments={restaurantComments} />
+                </div>
+              )}
+            </div>
+          )
+        })}
       </main>
 
       {/* Saved items drawer */}
