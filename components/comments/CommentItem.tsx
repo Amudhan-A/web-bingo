@@ -1,6 +1,7 @@
 "use client"
 
 import { Comment } from "@/lib/mockComments"
+import ReactionBar from "../reactions/ReactionSidebar"
 
 function formatDate(date: string) {
   return new Date(date).toLocaleString()

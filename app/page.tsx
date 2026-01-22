@@ -7,6 +7,7 @@ import SavedDrawer from "@/components/bookmarks/SavedDrawer"
 import { restaurants, Restaurant } from "@/lib/mockRestaurants"
 import CommentList from "@/components/comments/CommentList"
 import { comments } from "@/lib/mockComments"
+import ReactionSidebar from "@/components/reactions/ReactionSidebar"
 
 export default function Page() {
   const [filters, setFilters] = useState<Filters>({
@@ -66,82 +67,108 @@ export default function Page() {
 
   return (
     <div className="flex min-h-screen bg-neutral-950 text-neutral-100">
-      {/* Sidebar */}
       <FilterSidebar onChange={setFilters} />
 
-      {/* Main content */}
-      <main className="flex-1 p-8 max-w-4xl mx-auto space-y-6">
-        <h1 className="text-2xl font-semibold">
-          Restaurants
-        </h1>
+      {/* Main feed */}
+      <main className="flex-1 max-w-6xl mx-auto px-12 py-12">
+        {/* Page header */}
+        <div className="mb-14">
+          <h1 className="text-4xl font-semibold tracking-tight">
+            Discover places worth your time
+          </h1>
+          <p className="mt-3 max-w-2xl text-base text-neutral-400 leading-relaxed">
+            Curated restaurant discussions powered by community reactions,
+            real reviews, and thoughtful filtering.
+          </p>
+        </div>
 
-        {filteredRestaurants.map(r => {
-          const restaurantComments = comments.filter(
-            c => c.restaurantId === r.id
-          )
+        {/* Feed */}
+        <section className="space-y-14">
+          {filteredRestaurants.map(r => {
+            const restaurantComments = comments.filter(
+              c => c.restaurantId === r.id
+            )
 
-          return (
-            <div
-              key={r.id}
-              className="border border-neutral-800 rounded-lg bg-neutral-900"
-            >
-              {/* Card body */}
-              <div className="p-4 flex justify-between">
-                <div className="pr-4">
-                  <h3 className="font-medium text-lg">
-                    {r.name}
-                  </h3>
+            return (
+              <article
+                key={r.id}
+                className="relative rounded-2xl border border-neutral-800 bg-neutral-900 shadow-[0_0_0_1px_rgba(255,255,255,0.02)]"
+              >
+                {/* Accent bar */}
+                <div className="absolute left-0 top-6 bottom-6 w-[2px] bg-neutral-700" />
 
-                  <p className="text-sm text-neutral-400">
-                    {r.category} · ⭐ {r.rating}
-                  </p>
-
-                  <p className="mt-2 text-sm text-neutral-500 leading-relaxed">
-                    {r.description}
-                  </p>
-
-                  {/* Tags */}
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {r.tags.map(tag => (
-                      <span
-                        key={tag}
-                        className="text-xs px-2 py-1 rounded bg-neutral-800"
-                      >
-                        {tag}
-                      </span>
-                    ))}
+                {/* Header */}
+                <div className="pl-10 pr-6 pt-8 flex items-start justify-between">
+                  <div>
+                    <h2 className="text-2xl font-medium leading-tight">
+                      {r.name}
+                    </h2>
+                    <p className="mt-1 text-sm text-neutral-400">
+                      {r.category} · {r.rating}★
+                    </p>
                   </div>
 
-                  {/* Comment toggle */}
+                  <BookmarkButton
+                    active={saved.some(s => s.id === r.id)}
+                    onToggle={() => toggleSave(r)}
+                  />
+                </div>
+
+                {/* Meta */}
+                <div className="pl-10 pr-6 mt-4 flex items-center justify-between">
+                  <span className="text-xs text-neutral-500">
+                    Added on {r.date}
+                    
+                  </span>
+
+                  <ReactionSidebar
+                    initialReactions={r.reactions}
+                  />
+                </div>
+
+                {/* Description */}
+                <p className="pl-10 pr-6 mt-5 max-w-3xl text-sm text-neutral-300 leading-relaxed">
+                  {r.description}
+                </p>
+
+                {/* Tags */}
+                <div className="pl-10 pr-6 mt-5 flex flex-wrap gap-2">
+                  {r.tags.map(tag => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-neutral-700 px-3 py-1 text-xs text-neutral-400 hover:border-neutral-500 transition"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Footer */}
+                <div className="mt-8 border-t border-neutral-800 px-10 py-5 flex justify-between items-center">
                   <button
                     onClick={() => toggleComments(r.id)}
-                    className="mt-4 text-sm text-blue-400 hover:underline"
+                    className="text-sm text-neutral-400 hover:text-neutral-200 transition"
                   >
                     {openComments[r.id]
-                      ? "Hide comments"
-                      : `View comments (${restaurantComments.length})`}
+                      ? "Hide discussion"
+                      : `View discussion (${restaurantComments.length})`}
                   </button>
                 </div>
 
-                {/* Bookmark */}
-                <BookmarkButton
-                  active={saved.some(s => s.id === r.id)}
-                  onToggle={() => toggleSave(r)}
-                />
-              </div>
-
-              {/* Comments section */}
-              {openComments[r.id] && (
-                <div className="border-t border-neutral-800 px-4 py-4 bg-neutral-950">
-                  <CommentList comments={restaurantComments} />
-                </div>
-              )}
-            </div>
-          )
-        })}
+                {/* Comments */}
+                {openComments[r.id] && (
+                  <div className="px-10 py-6 bg-neutral-950 border-t border-neutral-800">
+                    <CommentList
+                      comments={restaurantComments}
+                    />
+                  </div>
+                )}
+              </article>
+            )
+          })}
+        </section>
       </main>
 
-      {/* Saved items drawer */}
       <SavedDrawer
         items={saved}
         onRemove={id =>
